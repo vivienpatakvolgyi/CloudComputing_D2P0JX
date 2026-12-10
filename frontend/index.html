@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8">
+  <title>Okos otthon-megfigyelő rendszer</title>
+  <style>
+    body { font-family: sans-serif; max-width: 700px; margin: 2rem auto; }
+    h1 { font-size: 1.4rem; }
+    .cards { display: flex; gap: 1rem; flex-wrap: wrap; margin-bottom: 1.5rem; }
+    .card { border: 1px solid #ccc; border-radius: 8px; padding: 1rem; min-width: 150px; }
+    .card h3 { margin: 0 0 0.5rem 0; font-size: 0.9rem; color: #555; }
+    .card p { margin: 0; font-size: 1.2rem; font-weight: bold; }
+    button { margin: 0.2rem; padding: 0.4rem 0.8rem; cursor: pointer; }
+    table { width: 100%; border-collapse: collapse; margin-top: 0.5rem; }
+    th, td { border-bottom: 1px solid #ddd; padding: 0.3rem; text-align: left; font-size: 0.85rem; }
+    #connStatus { font-size: 0.85rem; }
+  </style>
+</head>
+<body>
+  <h1>🏠 Okos otthon-megfigyelő rendszer</h1>
+  <p id="connStatus">Kapcsolódás...</p>
+
+  <div class="cards" id="statusCards"></div>
+
+  <h2>Manuális szenzor-szimuláció</h2>
+  <button onclick="sendSensor('door', 'open')">🚪 Ajtó nyitás</button>
+  <button onclick="sendSensor('door', 'closed')">🚪 Ajtó zárás</button>
+  <button onclick="sendSensor('temperature', (18 + Math.random()*10).toFixed(1) + ' °C')">🌡️ Hőmérséklet küldése</button>
+  <button onclick="sendSensor('camera_online', 'online')">📷 Kamera online</button>
+  <button onclick="sendSensor('camera_online', 'offline')">📷 Kamera offline</button>
+
+  <h2>Vezérlés (Actuator)</h2>
+  <button onclick="sendActuator('lock')">🔒 Zár bezárása</button>
+  <button onclick="sendActuator('unlock')">🔓 Zár nyitása</button>
+
+  <h2>Automatikus szimuláció <small>(véletlenszerű adatok küldése 5 másodpercenként)</small></h2>
+  <label><input type="checkbox" id="autoSimToggle"> Bekapcsolva</label>
+
+  <h2>Előzmények (legfrissebb elöl)</h2>
+  <table>
+    <thead><tr><th>Típus</th><th>Érték</th><th>Fajta</th><th>Időpont</th></tr></thead>
+    <tbody id="historyBody"></tbody>
+  </table>
+
+  <script src="app.js"></script>
+</body>
+</html>

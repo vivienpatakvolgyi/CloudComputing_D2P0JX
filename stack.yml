@@ -1,0 +1,69 @@
+version: "3.9"
+
+services:
+  frontend:
+    image: patakvolgyivivien/iot-frontend:1.0
+    ports:
+      - "8080:80"
+    networks:
+      - webnet
+    deploy:
+      replicas: 2
+      restart_policy:
+        condition: on-failure
+      resources:
+        limits:
+          cpus: "0.25"
+          memory: 128M
+
+  backend:
+    image: patakvolgyivivien/iot-backend:1.0
+    environment:
+      - REDIS_HOST=redis-server
+      - REDIS_PORT=6379
+      - HISTORY_LIMIT=20
+    secrets:
+      - redis_password
+    networks:
+      - webnet
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:5000/healthz')"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
+    deploy:
+      replicas: 2
+      restart_policy:
+        condition: on-failure
+      resources:
+        limits:
+          cpus: "0.25"
+          memory: 128M
+
+  redis-server:
+    image: redis:7-alpine
+    command: ["sh", "-c", "redis-server --appendonly yes --requirepass \"$$(cat /run/secrets/redis_password)\""]
+    secrets:
+      - redis_password
+    volumes:
+      - redis-data:/data
+    networks:
+      - webnet
+    deploy:
+      replicas: 1
+      placement:
+        constraints: [node.role == manager]
+      restart_policy:
+        condition: on-failure
+
+networks:
+  webnet:
+    driver: overlay
+
+volumes:
+  redis-data:
+
+secrets:
+  redis_password:
+    file: ./secrets/redis_password.txt
